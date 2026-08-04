@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول</title>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- IBM Plex Sans Arabic (أقرب بديل متاح لـ IBX Sens Arabic Medium) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --text: #f5f5f5;
+            --text-muted: #b8b8b8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: 
+                radial-gradient(ellipse at top, #1a1a2e 0%, #0f0f1a 50%),
+                radial-gradient(ellipse at bottom, #16213e 0%, #0a0a14 70%);
+            background-attachment: fixed;
+            font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: rgba(233, 69, 96, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .card.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-icon {
+            width: 72px; height: 72px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--highlight), #ff6b6b);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 24px rgba(233, 69, 96, 0.3);
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            color: var(--text);
+            font-size: 22px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        .subtitle-small {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+            width: 100%;
+            margin-bottom: 12px;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active { transform: translateY(0); }
+
+        .btn-google { border-left: 3px solid #4285F4; }
+        .btn-tiktok { border-left: 3px solid #00f2ea; }
+        .btn-email { border-left: 3px solid var(--highlight); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--highlight), #c73e54);
+            border: none;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 24px rgba(233, 69, 96, 0.5);
+            background: linear-gradient(135deg, #ff5773, var(--highlight));
+        }
+
+        .input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text);
+            font-size: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+
+        .input::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+        .input:focus {
+            border-color: var(--highlight);
+            box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .code-boxes {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            direction: ltr;
+        }
+
+        .code-box {
+            width: 52px; height: 58px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text);
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+
+        .code-box:focus {
+            border-color: var(--highlight);
+            box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .back-link {
+            margin-top: 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover { color: var(--text); }
+
+        .strength-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            justify-content: center;
+        }
+
+        .strength-segment {
+            height: 4px;
+            width: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-avatar {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            margin-bottom: 12px;
+            border: 3px solid var(--highlight);
+        }
+
+        .user-name {
+            color: var(--text);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .user-email {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .notice-box {
+            background: rgba(233, 69, 96, 0.1);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .notice-box p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .notice-box strong {
+            color: var(--highlight);
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .bounce { animation: bounce 0.6s ease infinite alternate; }
+
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .email-display {
+            color: var(--highlight);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Background Particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Welcome Screen -->
+    <div id="welcome-card" class="card active">
+        <div class="logo-icon">👋</div>
+        <h1>!Welcome Dear</h1>
+        <p class="subtitle">سجّل دخولك بأي طريقة تفضلها</p>
+
+        <button class="btn btn-google" onclick="handleGoogleLogin()">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            تسجيل الدخول عبر Google
+        </button>
+
+        <button class="btn btn-tiktok" onclick="handleTikTokLogin()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#00f2ea">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1 0-5.78 2.87 2.87 0 0 1 .9.15v-3.5a6.37 6.37 0 0 0-1-.05A6.34 6.34 0 0 0 3 15.56a6.34 6.34 0 0 0 6.39 6.34 6.35 6.35 0 0 0 6.39-6.34V9.91a8.16 8.16 0 0 0 4.8 1.55V7.88a4.85 4.85 0 0 1-1-.19z"/>
+            </svg>
+            تسجيل الدخول عبر TikTok
+        </button>
+
+        <div class="divider">أو</div>
+
+        <button class="btn btn-email" onclick="showEmailForm()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            تسجيل الدخول بالبريد الإلكتروني
+        </button>
+    </div>
+
+    <!-- Email Step 1 -->
+    <div id="email-step1" class="card">
+        <div class="logo-icon" style="background: linear-gradient(135deg, #667eea, #764ba2); font-size: 28px;">📧</div>
+        <h2>أدخل بريدك الإلكتروني</h2>
+        <p class="subtitle-small">سنرسل إليك رمز تحقق للتأكد</p>
+        <input id="email-input" class="input" type="email" placeholder="example@email.com">
+        <div id="email-error" class="error">يرجى إدخال بريد إلكتروني صحيح</div>
+        <button class="btn btn-primary" onclick="sendVerificationCode()">إرسال رمز التحقق</button>
+        <button class="back-link" onclick="backToWelcome()">← رجوع</button>
+    </div>
+
+    <!-- Email Step 2 -->
+    <div id="email-step2" class="card">
+        <div class="logo-icon" style="background: linear-gradient(135deg, #f39c12, #e74c3c); font-size: 28px;">🔐</div>
+        <h2>رمز التحقق</h2>
+        <p class="subtitle-small">أرسلنا رمزًا إلى بريدك</p>
+        <p id="sent-email" class="email-display"></p>
+        <div class="code-boxes">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 0)">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 1)">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 2)">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 3)">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 4)">
+            <input class="code-box" type="text" maxlength="1" oninput="moveNext(this, 5)">
+        </div>
+        <div id="code-error" class="error">رمز التحقق غير صحيح</div>
+        <button class="btn btn-primary" onclick="verifyCode()">تحقق</button>
+        <button class="back-link" onclick="backToEmail()">← تغيير البريد</button>
+    </div>
+
+    <!-- Email Step 3 -->
+    <div id="email-step3" class="card">
+        <div class="logo-icon" style="background: linear-gradient(135deg, #2ecc71, #27ae60); font-size: 28px;">🔑</div>
+        <h2>أنشئ كلمة المرور</h2>
+        <p class="subtitle-small">يجب أن تكون 8 خانات على الأقل</p>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">تحتوي على حروف، أرقام، ورموز</p>
+        <input id="password-input" class="input" type="password" placeholder="••••••••" oninput="checkPasswordStrength(this.value)">
+        <div class="strength-bar">
+            <div class="strength-segment" id="strength-1"></div>
+            <div class="strength-segment" id="strength-2"></div>
+            <div class="strength-segment" id="strength-3"></div>
+            <div class="strength-segment" id="strength-4"></div>
+        </div>
+        <div id="password-error" class="error">كلمة المرور ضعيفة. يجب أن تكون 8 خانات تحتوي على حروف وأرقام ورموز.</div>
+        <button class="btn btn-primary" onclick="createPassword()">إنشاء الحساب</button>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-screen" class="card">
+        <div class="success-icon bounce">🎉</div>
+        <h1>تم تسجيل الدخول بنجاح!</h1>
+        <div class="user-info" id="user-info" style="display: none;">
+            <img id="user-avatar" class="user-avatar" src="" alt="">
+            <div id="user-name" class="user-name"></div>
+            <div id="user-email-display" class="user-email"></div>
+        </div>
+        <p id="success-message" class="subtitle"></p>
+        <button class="btn btn-primary" onclick="backToWelcome()" style="width: auto; padding: 14px 32px;">العودة للرئيسية</button>
+    </div>
+
+    <!-- Setup Notice (shown if not configured) -->
+    <div id="setup-notice" class="card">
+        <div class="logo-icon" style="background: linear-gradient(135deg, #f39c12, #e67e22); font-size: 28px;">⚙️</div>
+        <h2>إعدادات التطبيق</h2>
+        <p class="subtitle-small">يجب إكمال الإعدادات التالية</p>
+        <div class="notice-box">
+            <p>
+                <strong>Google OAuth:</strong><br>
+                1. اذهب إلى <a href="https://console.cloud.google.com" target="_blank" style="color: var(--highlight);">Google Cloud Console</a><br>
+                2. أنشئ مشروعًا جديدًا<br>
+                3. فعّل Google Identity Services API<br>
+                4. أنشئ OAuth 2.0 Client ID<br>
+                5. أضف Redirect URI: <span id="redirect-uri-google" style="color: var(--highlight);"></span><br>
+                6. انسخ Client ID والصقه في المتغير <code style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;">GOOGLE_CLIENT_ID</code>
+            </p>
+        </div>
+        <div class="notice-box">
+            <p>
+                <strong>TikTok Login:</strong><br>
+                1. اذهب إلى <a href="https://developers.tiktok.com" target="_blank" style="color: var(--highlight);">TikTok for Developers</a><br>
+                2. أنشئ تطبيقًا جديدًا<br>
+                3. احصل على App ID و App Secret<br>
+                4. أضف Redirect URI: <span id="redirect-uri-tiktok" style="color: var(--highlight);"></span><br>
+                5. انسخ App ID والصقه في المتغير <code style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;">TIKTOK_APP_ID</code>
+            </p>
+        </div>
+        <button class="btn btn-primary" onclick="backToWelcome()">فهمت، سأقوم بالإعداد</button>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // CONFIGURATION - Replace these with your actual credentials
+        // ═══════════════════════════════════════════════════════════
+        const GOOGLE_CLIENT_ID = ''; // <-- ضع هنا Client ID من Google Cloud Console
+        const TIKTOK_APP_ID = '';    // <-- ضع هنا App ID من TikTok for Developers
+        // ═══════════════════════════════════════════════════════════
+
+        let currentEmail = '';
+        let generatedCode = '';
+        let googleTokenClient = null;
+
+        // Create background particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // Show redirect URIs in setup notice
+        document.getElementById('redirect-uri-google').textContent = window.location.origin + window.location.pathname;
+        document.getElementById('redirect-uri-tiktok').textContent = window.location.origin + window.location.pathname;
+
+        function hideAll() {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        }
+
+        function backToWelcome() {
+            hideAll();
+            document.getElementById('welcome-card').classList.add('active');
+            document.getElementById('email-error').style.display = 'none';
+            document.getElementById('code-error').style.display = 'none';
+            document.getElementById('password-error').style.display = 'none';
+            document.getElementById('email-input').value = '';
+            document.querySelectorAll('.code-box').forEach(i => i.value = '');
+            document.getElementById('password-input').value = '';
+            document.querySelectorAll('.strength-segment').forEach(d => d.style.background = 'rgba(255,255,255,0.1)');
+            document.getElementById('user-info').style.display = 'none';
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // GOOGLE LOGIN - REAL OAuth 2.0
+        // ═══════════════════════════════════════════════════════════
+        function handleGoogleLogin() {
+            if (!GOOGLE_CLIENT_ID) {
+                hideAll();
+                document.getElementById('setup-notice').classList.add('active');
+                return;
+            }
+
+            // Initialize Google Identity Services token client
+            if (!googleTokenClient) {
+                googleTokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: GOOGLE_CLIENT_ID,
+                    scope: 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email openid',
+                    callback: (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            fetchUserInfoGoogle(tokenResponse.access_token);
+                        }
+                    }
+                });
+            }
+            googleTokenClient.requestAccessToken();
+        }
+
+        function fetchUserInfoGoogle(accessToken) {
+            fetch('https://www.googleapis.com/oauth2/v3/userinfo?access_token=' + accessToken)
+                .then(res => res.json())
+                .then(data => {
+                    hideAll();
+                    document.getElementById('success-screen').classList.add('active');
+                    document.getElementById('success-message').textContent = 'مرحبًا بك، ' + (data.name || 'مستخدم Google');
+
+                    if (data.picture) {
+                        document.getElementById('user-avatar').src = data.picture;
+                        document.getElementById('user-info').style.display = 'block';
+                    }
+                    document.getElementById('user-name').textContent = data.name || '';
+                    document.getElementById('user-email-display').textContent = data.email || '';
+                })
+                .catch(err => {
+                    alert('حدث خطأ في جلب بيانات المستخدم: ' + err.message);
+                });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // TIKTOK LOGIN - REAL OAuth 2.0
+        // ═══════════════════════════════════════════════════════════
+        function handleTikTokLogin() {
+            if (!TIKTOK_APP_ID) {
+                hideAll();
+                document.getElementById('setup-notice').classList.add('active');
+                return;
+            }
+
+            const redirectUri = window.location.origin + window.location.pathname;
+            const scope = 'user.info.basic';
+            const state = Math.random().toString(36).substring(2, 15);
+            localStorage.setItem('tiktok_state', state);
+
+            const authUrl = 'https://www.tiktok.com/auth/authorize?' +
+                'client_key=' + encodeURIComponent(TIKTOK_APP_ID) +
+                '&scope=' + encodeURIComponent(scope) +
+                '&redirect_uri=' + encodeURIComponent(redirectUri) +
+                '&response_type=code' +
+                '&state=' + encodeURIComponent(state);
+
+            window.location.href = authUrl;
+        }
+
+        // Check for TikTok callback on page load
+        function checkTikTokCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const state = urlParams.get('state');
+            const storedState = localStorage.getItem('tiktok_state');
+            const error = urlParams.get('error');
+
+            if (error) {
+                alert('خطأ في تسجيل الدخول عبر TikTok: ' + error);
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return;
+            }
+
+            if (code && state === storedState) {
+                localStorage.removeItem('tiktok_state');
+                window.history.replaceState({}, document.title, window.location.pathname);
+
+                // In production: send code to your backend to exchange for access token
+                // Backend call: POST to https://open.tiktokapis.com/v2/oauth/token/
+                // For demo, we show success (backend required for full implementation)
+                hideAll();
+                document.getElementById('success-screen').classList.add('active');
+                document.getElementById('success-message').textContent = 'تم تسجيل الدخول عبر TikTok بنجاح! (الكود: ' + code.substring(0, 10) + '...)
+
+ملاحظة: يتطلب TikTok backend server لتبادل الكود بـ access token.';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // EMAIL LOGIN FLOW
+        // ═══════════════════════════════════════════════════════════
+        function showEmailForm() {
+            hideAll();
+            document.getElementById('email-step1').classList.add('active');
+            setTimeout(() => document.getElementById('email-input').focus(), 100);
+        }
+
+        function backToEmail() {
+            hideAll();
+            document.getElementById('email-step1').classList.add('active');
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function sendVerificationCode() {
+            const email = document.getElementById('email-input').value.trim();
+            if (!isValidEmail(email)) {
+                document.getElementById('email-error').style.display = 'block';
+                return;
+            }
+            document.getElementById('email-error').style.display = 'none';
+            currentEmail = email;
+            generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+            alert('📧 رمز التحقق (محاكاة): ' + generatedCode + '\n\nفي التطبيق الحقيقي، سيرسل هذا الرمز إلى: ' + email);
+            document.getElementById('sent-email').textContent = email;
+            hideAll();
+            document.getElementById('email-step2').classList.add('active');
+            setTimeout(() => document.querySelector('.code-box').focus(), 100);
+        }
+
+        function moveNext(input, index) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+            const inputs = document.querySelectorAll('.code-box');
+            if (input.value && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        }
+
+        function verifyCode() {
+            const inputs = document.querySelectorAll('.code-box');
+            const enteredCode = Array.from(inputs).map(i => i.value).join('');
+            if (enteredCode === generatedCode) {
+                document.getElementById('code-error').style.display = 'none';
+                hideAll();
+                document.getElementById('email-step3').classList.add('active');
+                setTimeout(() => document.getElementById('password-input').focus(), 100);
+            } else {
+                document.getElementById('code-error').style.display = 'block';
+                inputs.forEach(i => { 
+                    i.style.borderColor = '#ff6b6b'; 
+                    setTimeout(() => i.style.borderColor = 'rgba(255,255,255,0.1)', 1000); 
+                });
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[a-zA-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+            const colors = ['rgba(255,255,255,0.1)', '#ff6b6b', '#f39c12', '#2ecc71', '#00d2ff'];
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('strength-' + i).style.background = i <= strength ? colors[strength] : 'rgba(255,255,255,0.1)';
+            }
+        }
+
+        function createPassword() {
+            const password = document.getElementById('password-input').value;
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+            const isLongEnough = password.length >= 8;
+
+            if (!isLongEnough || !hasLetter || !hasNumber || !hasSymbol) {
+                document.getElementById('password-error').style.display = 'block';
+                return;
+            }
+            document.getElementById('password-error').style.display = 'none';
+            hideAll();
+            document.getElementById('success-screen').classList.add('active');
+            document.getElementById('success-message').textContent = 'تم إنشاء الحساب بنجاح باستخدام: ' + currentEmail;
+        }
+
+        // Enter key support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('email-step1').classList.contains('active')) sendVerificationCode();
+                else if (document.getElementById('email-step2').classList.contains('active')) verifyCode();
+                else if (document.getElementById('email-step3').classList.contains('active')) createPassword();
+            }
+        });
+
+        // Check TikTok callback on load
+        checkTikTokCallback();
+    </script>
+</body>
+</html>
